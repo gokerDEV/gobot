@@ -1,0 +1,23 @@
+{
+  "name": "gobot",
+  "version": "2.0.0",
+  "description": "Interactive HTML5 Canvas Monte Carlo Localization (MCL) particle filter simulator for probabilistic robotics education",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --hot index.html",
+    "build": "rm -rf dist && bun build index.html --outdir dist --minify",
+    "typecheck": "bunx tsc --noEmit",
+    "test": "bun test",
+    "verify": "bun run typecheck && bun test && bun run build"
+  },
+  "license": "MIT",
+  "author": "goker <https://goker.dev>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gokerDEV/gobot.git"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.0"
+  }
+}

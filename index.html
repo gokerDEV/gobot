@@ -1,127 +1,262 @@
-<html>
-    <head>
-        <meta charset="utf-8" />
-        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"> 
-        <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-        <title>GOBOT: Monte Carlo Localization Simulation</title>
-        <meta name="description" content="GOBOT: Monte Carlo Localization Simulation" />
-        <meta name="author" content="goker" />
-        <link rel="shortcut icon" href="https://gokercebeci.com/favicon.ico">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-        <link href='//fonts.googleapis.com/css?family=Montserrat+Alternates|Raleway|Courgette' rel='stylesheet' type='text/css' />
-        <link rel="stylesheet" href="css/default.css" />
-    </head>
-    <body>
-        <header>
-            <h1>GOBOT: Monte Carlo Localization Simulation <i>(with HTML5 - Canvas and JavaScript)</i></h1>
-            <nav></nav>
-        </header>
-        <div id="container">
-            <div id="content">
-                <div id="board"></div>
-                <div id="controls">
-                    <table>
-                        <tr>
-                            <td colspan="2"><h2>Control Panel</h2></td>
-                        </tr>
-                        <tr>
-                            <td>Robot</td>
-                            <td class="left">
-                                <label>X:<input type="text" name="robot[x]" value="90"/></label>
-                                <label>Y:<input type="text" name="robot[y]" value="90"/></label>
-                                <label>A:<input type="text" name="robot[angle]" value="0"/></label>
-                                <label>S:<input type="text" name="robot[speed]" value="5"/></label>
-                                <label>N:<input type="text" name="robot[noise]" value=".5"/></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Sensors</td>
-                            <td class="left">
-                                <label>1:<input type="checkbox" name="sensor[1][add]" value="1"/></label>
-                                <label>Max. Range:<input type="text" name="sensor[1][range]" value="300"/></label>
-                                <label>Angle:<input type="text" name="sensor[1][angle]" value="0"/></label>
-                                <label>Noise:<input type="text" name="sensor[1][noise]" value=".5"/></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td class="left">
-                                <label>2:<input type="checkbox" name="sensor[2][add]" value="1" checked="checked" /></label>
-                                <label>Max. Range:<input type="text" name="sensor[2][range]" value="300"/></label>
-                                <label>Angle:<input type="text" name="sensor[2][angle]" value="45"/></label>
-                                <label>Noise:<input type="text" name="sensor[2][noise]" value=".5"/></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td class="left">
-                                <label>3:<input type="checkbox" name="sensor[3][add]" value="1" checked="checked" /></label>
-                                <label>Max. Range:<input type="text" name="sensor[3][range]" value="300"/></label>
-                                <label>Angle:<input type="text" name="sensor[3][angle]" value="-45"/></label>
-                                <label>Noise:<input type="text" name="sensor[3][noise]" value=".5"/></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Map</td>
-                            <td class="left">
-                                <label>Map 1:<input type="radio" name="map" value="1"/></label>
-                                <label>Map 2:<input type="radio" name="map" value="2"  checked="checked"/></label>
-                                <label>Map 3:<input type="radio" name="map" value="3"/></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td></td>
-                            <td class="left">
-                                Size: 640x360 <i>(static)</i>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Particles</td>
-                            <td class="left">
-                                <label>Count:<input type="text" name="particles[count]" value="400"/></label>
-                                <label>Resample Percent:<input type="text" name="particles[percent]" value="10"/>%</label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" class="center">
-                                <div id="generate">< Generate</div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>Robot</td>
-                            <td class="left">
-                                <label>X:<input type="text" name="kidnap[x]" value="300"/></label>
-                                <label>Y:<input type="text" name="kidnap[y]" value="300"/></label>
-                                <label>Angle:<input type="text" name="kidnap[angle]" value="60"/></label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td colspan="3" class="center">
-                                <div id="kidnap">Kidnap</div>
-                            </td>
-                        </tr>
-                        
-                    </table>
-                </div>
-            </div>
-            
-            <div id="display">
-                <div id="visualization1" class="chart"></div>
-                <div id="visualization2" class="chart"></div>
-                <textarea id="log"></textarea>
-            </div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>gobot — Interactive Monte Carlo Localization (Particle Filter) Simulator</title>
+    <meta
+      name="description"
+      content="Interactive HTML5 Canvas Monte Carlo Localization (MCL) particle filter simulator for Probabilistic Robotics education. Explore Bayes filter prediction, Gaussian sensor updates, low-variance resampling, and the Kidnapped Robot Problem."
+    />
+    <meta
+      name="keywords"
+      content="Monte Carlo Localization, MCL simulator, particle filter, probabilistic robotics, Bayes filter, kidnapped robot problem, low variance resampling, robot localization tutorial"
+    />
+    <meta name="author" content="goker" />
+    <link rel="canonical" href="https://gokerdev.github.io/gobot/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.cdnfonts.com/css/paper-mono" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="./site/favicon.svg" />
+    <link rel="icon" type="image/png" href="./site/favicon.png" />
+    <link rel="stylesheet" href="./site/base.css" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LearningResource",
+      "name": "gobot — Interactive Monte Carlo Localization (Particle Filter) Simulator",
+      "description": "Zero-dependency interactive simulator demonstrating continuous 2D Monte Carlo Localization, Gaussian measurement likelihoods, low-variance resampling, and Kidnapped Robot recovery.",
+      "url": "https://gokerdev.github.io/gobot/",
+      "educationalLevel": "University / Graduate",
+      "learningResourceType": "Interactive Simulation",
+      "teaches": ["Monte Carlo Localization", "Particle Filters", "Recursive Bayesian Estimation", "Probabilistic Robotics"],
+      "author": { "@type": "Person", "name": "goker", "url": "https://goker.dev" }
+    }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="frame-band">
+        <div class="frame-inner has-dots header-bar">
+          <div class="brand-group">
+            <a class="brand-root" href="https://ui.goker.dev" target="_blank" rel="noreferrer">ui.goker.dev</a>
+            <span class="brand-sep">/</span>
+            <a class="brand-project" href="./">gobot</a>
+          </div>
+          <div class="header-actions">
+            <a class="nav-link" href="https://github.com/gokerDEV/gobot" target="_blank" rel="noreferrer">GitHub <span class="nav-hint">(live)</span></a>
+            <a class="nav-link" href="https://github.com/gokerDEV/gobot/tree/legacy-2014" target="_blank" rel="noreferrer">2014 <span class="nav-hint">(dead)</span></a>
+            <button type="button" id="theme-toggle" class="icon-btn" aria-label="Toggle theme"></button>
+          </div>
         </div>
-        <footer>
-            <a href="https://gokercebeci.com/blog/gobot-mcl">gobot:mcl v1.0.0</a>
-            <p id="developer"> 
-                <a href="https://twitter.com/gokercebeci">feedback</a><span>|</span>
-                developed by <a href="https://gokercebeci.com?feature=gobot:mcl" title="goker"> goker</a>
-            </p>
-        </footer>
-        <script src="//www.google.com/jsapi"></script>
-        <script src="js/jquery-2.0.3.min.js"></script>
-        <script src="js/usefull.js"></script>
-        <script src="js/gobot.js"></script>
-    </body>
-</html>
+      </div>
+      <div class="frame-band">
+        <div class="frame-inner has-dots">
+          <nav class="subnav" aria-label="CS & ML Lab series">
+            <a class="eco-link" href="https://gokerdev.github.io/gobot/" aria-current="page">gobot (Particle Filter)</a>
+            <a class="eco-link" href="https://gokerdev.github.io/js-mcl/">js-mcl (Histogram Grid)</a>
+            <a class="eco-link" href="https://gokerdev.github.io/k-NN/">k-NN</a>
+            <a class="eco-link" href="https://gokerdev.github.io/ann/">ANN (Backprop)</a>
+          </nav>
+        </div>
+      </div>
+    </header>
 
+    <div class="frame-band main-wrap">
+      <main class="frame-inner has-dots page">
+        <section class="intro">
+          <div class="eyebrow">
+            <span class="tag">Probabilistic Robotics Lab</span>
+            <span>Continuous 2D Particle Filter</span>
+            <span>0 dependencies · TypeScript · HTML5 Canvas</span>
+          </div>
+          <h1>gobot — Monte Carlo Localization</h1>
+          <p class="lead">
+            Drive the robot with <strong>Arrow keys / WASD</strong> or press <strong>Space</strong> to fire range sensors.
+            Watch a cloud of weighted particles approximate the posterior belief <code>bel(x_t)</code>, converge onto
+            the true pose, and recover from the <strong>Kidnapped Robot Problem</strong>. Click anywhere on the map to
+            drop extra landmarks.
+          </p>
+        </section>
+
+        <section class="lab-grid" aria-label="Interactive MCL simulator">
+          <div class="panel">
+            <div class="stage-wrap">
+              <canvas id="mcl-canvas" class="stage-canvas" width="680" height="400"></canvas>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span>True Robot Pose</span>
+              <span class="legend-item"><span class="swatch" style="background:#f97316"></span>Weighted Particles &amp; Estimated Mean</span>
+              <span class="legend-item"><span class="swatch" style="background:#22c55e"></span>Landmarks (click map to add)</span>
+            </div>
+            <div class="telemetry-row">
+              <div class="stat-card">
+                <span class="stat-label">Iteration</span>
+                <span class="stat-value" id="stat-step">0</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Position Error</span>
+                <span class="stat-value" id="stat-error">0.0 px</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Cloud Spread (σ)</span>
+                <span class="stat-value" id="stat-spread">0.0 px</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Effective N_eff</span>
+                <span class="stat-value" id="stat-neff">350 / 350</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="panel" aria-label="Simulation controls">
+            <div class="control-group">
+              <span class="control-title">Drive &amp; Filter Actions</span>
+              <div class="btn-row">
+                <button type="button" class="pill-btn is-primary" id="btn-auto">Auto-Drive</button>
+                <button type="button" class="pill-btn is-danger" id="btn-kidnap">Kidnap Robot</button>
+                <button type="button" class="pill-btn" id="btn-reset">Reset Cloud</button>
+              </div>
+              <div class="dpad" aria-label="Manual robot controls">
+                <span></span>
+                <button type="button" class="pill-btn" id="btn-up" aria-label="Forward">↑</button>
+                <span></span>
+                <button type="button" class="pill-btn" id="btn-left" aria-label="Turn left">←</button>
+                <button type="button" class="pill-btn" id="btn-down" aria-label="Reverse">↓</button>
+                <button type="button" class="pill-btn" id="btn-right" aria-label="Turn right">→</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-title">Step-by-Step Bayes Filter</span>
+              <div class="btn-row">
+                <button type="button" class="pill-btn" id="btn-predict">1. Predict</button>
+                <button type="button" class="pill-btn" id="btn-sense">2. Sense</button>
+                <button type="button" class="pill-btn" id="btn-resample">3. Resample</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-title">Probabilistic Parameters</span>
+              <div class="slider-row">
+                <div class="slider-head"><label for="sl-particles">Particles (N)</label><output id="out-particles">350</output></div>
+                <input id="sl-particles" type="range" min="40" max="1000" step="10" value="350" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="sl-motion">Motion Noise (σ_m)</label><output id="out-motion">3.5 px</output></div>
+                <input id="sl-motion" type="range" min="0" max="14" step="0.5" value="3.5" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="sl-sense">Sensor Noise (σ_s)</label><output id="out-sense">24 px</output></div>
+                <input id="sl-sense" type="range" min="6" max="80" step="2" value="24" />
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><label for="sl-recovery">Random Recovery (Augmented MCL)</label><output id="out-recovery">3%</output></div>
+                <input id="sl-recovery" type="range" min="0" max="20" step="1" value="3" />
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        <section class="charts-grid" aria-label="Convergence charts">
+          <div class="chart-card">
+            <div class="chart-head"><span>Localization Error (px)</span><span>Lower = closer to true robot</span></div>
+            <svg id="chart-error" class="chart-svg" viewBox="0 0 400 140"></svg>
+          </div>
+          <div class="chart-card">
+            <div class="chart-head"><span>Effective Sample Size (N_eff)</span><span>1 / Σ w_i²</span></div>
+            <svg id="chart-neff" class="chart-svg" viewBox="0 0 400 140"></svg>
+          </div>
+        </section>
+
+        <section aria-labelledby="methodology-heading">
+          <h2 id="methodology-heading">Methodology — How Monte Carlo Localization Works</h2>
+          <div class="method-grid">
+            <article class="method-card">
+              <h3>1. Motion Prediction (Sampling Proposal)</h3>
+              <p>
+                Unlike a discrete grid filter (see <a href="https://gokerdev.github.io/js-mcl/">js-mcl</a>), MCL
+                represents the continuous belief <code>bel(x_t)</code> using a finite set of <code>N</code> weighted
+                hypotheses <code>x_t^[i] = (x, y, θ)</code>. When the robot executes control <code>u_t</code>, each
+                particle moves using Box–Muller Gaussian noise.
+              </p>
+              <div class="formula">x_t^[i] ~ p(x_t | u_t, x_{t-1}^[i])  with  ε ~ N(0, σ_m²)</div>
+            </article>
+
+            <article class="method-card">
+              <h3>2. Sensor Measurement Update (Importance Weight)</h3>
+              <p>
+                The robot observes noisy distances <code>z_t,k</code> to known landmarks <code>L_k</code>. Each
+                particle's weight is proportional to the product of Gaussian likelihoods comparing its expected range
+                <code>d(x_t^[i], L_k)</code> against the robot's sensor reading (computed in log-space to avoid underflow).
+              </p>
+              <div class="formula">w_t^[i] ∝ ∏_k exp( - (d(x_t^[i], L_k) - z_t,k)² / (2 · σ_s²) )</div>
+            </article>
+
+            <article class="method-card">
+              <h3>3. Low-Variance Systematic Resampling</h3>
+              <p>
+                Particles are redrawn with probability proportional to <code>w_t^[i]</code> using a single random
+                offset <code>r ∈ [0, 1/N]</code> stepped by <code>1/N</code>. This runs in <code>O(N)</code> time and
+                avoids particle impoverishment compared to naive multinomial resampling.
+              </p>
+              <div class="formula">N_eff = 1 / Σ_i (w_t^[i])²   ·   u_m = r + (m - 1) / N</div>
+            </article>
+
+            <article class="method-card">
+              <h3>4. Kidnapped Robot Recovery (Augmented MCL)</h3>
+              <p>
+                If the robot is teleported after convergence, pure MCL can fail because zero particles exist near the
+                new pose. Injecting a small uniform fraction (<strong>Random Recovery %</strong>) continually seeds global
+                hypotheses so the filter recovers cleanly. Try setting Recovery to <code>0%</code> vs <code>5%</code>
+                and clicking <strong>Kidnap Robot</strong>!
+              </p>
+              <div class="formula">Origin: YTÜ M.Sc. Probabilistic Robotics (2014) · Thrun, Burgard &amp; Fox</div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <div class="frame-band">
+        <div class="frame-inner has-dots footer-series">
+          <p>
+            This is part of my
+            <a href="https://goker.me/the-return-of-the-living-dead" target="_blank" rel="noreferrer">"The Return of the Living Dead"</a>
+            project. Shortly: I return my 10+ year-old projects back to life with vibecoding (Gemini).
+          </p>
+          <p>
+            Enjoy free open-source software and
+            <a href="https://buymeacoffee.com/goker" target="_blank" rel="noreferrer">buy me a coffee</a>.
+          </p>
+        </div>
+      </div>
+      <div class="footer-network-band">
+        <div class="frame-inner footer-network">
+          <div class="footer-brand">
+            <a class="goker-logo-link" href="https://goker.dev" target="_blank" rel="noreferrer" aria-label="goker">
+              <svg class="goker-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 546.34 278.08" role="img" aria-label="goker">
+                <path d="M267,87.29c-2.26-42.46-36.85-75.14-77.25-73C165.13,15.61,144,29.61,131.81,50,117.56,29.17,94.43,16.2,69,17.55,28.62,19.7-2.22,57.25.13,101.41s37,78.23,77.4,76.08a68.83,68.83,0,0,0,41.83-17.27c3.26,12,7.37,23.3,11.56,35.42a5.16,5.16,0,0,1-1.46,5.55c-15.6,13.77-48.9,41.5-59.78,53.09-21.76,22.19-26.52,34.62,8,11.22,24-15.08,51.33-29.7,70.7-47.9,11.18-9.4,10.18-21.07,4.71-33.39-5.91-12.11-9.31-24.05-11.25-39.17,14.24,15.2,34.34,24.19,56.15,23C238.38,165.92,269.3,129.76,267,87.29ZM73.32,152.66c-28,0-50.72-24.89-50.72-55.6s22.71-55.6,50.72-55.6S124,66.36,124,97.06,101.33,152.66,73.32,152.66Zm121.8-7c-27.77,0-50.29-23.86-50.29-53.28S167.35,39.1,195.12,39.1,245.4,63,245.4,92.38,222.89,145.66,195.12,145.66Z" />
+                <path class="logo-wordmark" d="M545.71,38.65c-12.37-33.33-59.26-49.13-81.64-14.43C459.94,7.15,440-2.3,422.73.48c-20.79,3-37,18.35-45.52,35.67-14.28,29.3-9.63,66.47,13.7,90.35h0c-18.81,14.76-38.63,5.66-50.77-12a142.46,142.46,0,0,1-17.48-32.09c-2.76-2.65-7.53-3.82-10.22-4.2C320.57,58.4,340,33,352.83,23.09c9.69-8.62,19-14.67,20.13-17.78C372.28,0,354.66,7.18,345.48,12c-22.71,11.6-43.51,32-54.2,53.59-3.16-13.15-5.15-27.75-11.33-40-1.17-2.29-3.52-4.79-5.65-5.59-4.06-1.52-9.08-1.12-12.13,1.06-3.5,2.49-5.52,7-4,10.91,17.85,47,13.89,94.64,13,111.39a12.07,12.07,0,0,0,11.7,12.47l.42,0A12.28,12.28,0,0,0,296.1,145c1.27-13.63,3.51-31.28,7.57-44.31,18.62,43.3,60.5,78.59,106.2,41.72C425.79,153.1,445.73,158.33,465,158c17.45-1.66,30.19-13.14,24-30.45-13-28.17-23.87-129.4,34.38-98.46C529.32,30.58,550.23,53.6,545.71,38.65Zm-137.55,70.7a55.08,55.08,0,0,1-13.55-28.11,62.66,62.66,0,0,1,3.49-31.45c3.64-9.22,10.48-18,19.28-22.81,10-6.23,25.54-3.56,23.23,9.9-.73,10.64-5.49,22-10,32.35C424.51,83.14,417.52,97.26,408.16,109.35ZM462,134.46c-12.14-.68-24.72-3.34-35-9.58,11.44-14.44,19.65-30.75,26.84-47.37C454.67,96.67,458,116,465,133.9,464,134.12,463,134.31,462,134.46Z" />
+                <circle data-pupil="left" class="pupil" cx="74.3" cy="96.5" r="15.7" />
+                <circle data-pupil="right" class="pupil" cx="195.1" cy="92.4" r="15.7" />
+              </svg>
+            </a>
+            <span class="footer-license">MIT License</span>
+          </div>
+          <nav class="network-nav" aria-label="goker network">
+            <a href="https://goker.me" target="_blank" rel="noreferrer">gokerME</a>
+            <a href="https://goker.dev" target="_blank" rel="noreferrer">gokerDEV</a>
+            <a href="https://goker.art" target="_blank" rel="noreferrer">gokerART</a>
+            <a href="https://goker.in" target="_blank" rel="noreferrer">gokerIN</a>
+            <a href="https://ui.goker.dev" target="_blank" rel="noreferrer">ui.goker.dev</a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./site/site.ts"></script>
+  </body>
+</html>
